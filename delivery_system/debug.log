@@ -1,0 +1,1040 @@
+Internal Server Error: /api/orders/create
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 511, in dispatch
+    self.response = self.finalize_response(request, response, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 423, in finalize_response
+    assert isinstance(response, HttpResponseBase), (
+AssertionError: Expected a `Response`, `HttpResponse` or `HttpStreamingResponse` to be returned from the view, but received a `<class 'int'>`
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 166, in get
+    orders = service.get_all_orders(status=status_param,is_today=is_today)
+TypeError: OrderService.get_all_orders() got an unexpected keyword argument 'is_today'
+Internal Server Error: /api/accounts/profile/get
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+psycopg2.errors.UniqueViolation: duplicate key value violates unique constraint "accounts_walletbalance_user_id_role_id_2513f840_uniq"
+DETAIL:  Key (user_id, role_id)=(3, 2) already exists.
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/accounts/views.py", line 175, in get
+    balances = wallet_service.get_user_balances(
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/accounts/services/wallet_service.py", line 116, in get_user_balances
+    WalletBalance.objects.create(user=user, role=role, balance=0)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/manager.py", line 85, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 453, in create
+    obj.save(force_insert=True, using=self.db)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/base.py", line 739, in save
+    self.save_base(using=using, force_insert=force_insert,
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/base.py", line 776, in save_base
+    updated = self._save_table(
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/base.py", line 881, in _save_table
+    results = self._do_insert(cls._base_manager, using, fields, returning_fields, raw)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/base.py", line 919, in _do_insert
+    return manager._insert(
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/manager.py", line 85, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 1270, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/sql/compiler.py", line 1416, in execute_sql
+    cursor.execute(sql, params)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 98, in execute
+    return super().execute(sql, params)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 66, in execute
+    return self._execute_with_wrappers(sql, params, many=False, executor=self._execute)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 75, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 79, in _execute
+    with self.db.wrap_database_errors:
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/utils.py", line 90, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+django.db.utils.IntegrityError: duplicate key value violates unique constraint "accounts_walletbalance_user_id_role_id_2513f840_uniq"
+DETAIL:  Key (user_id, role_id)=(3, 2) already exists.
+
+Internal Server Error: /api/accounts/profile/get
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+psycopg2.errors.UniqueViolation: duplicate key value violates unique constraint "accounts_walletbalance_user_id_role_id_2513f840_uniq"
+DETAIL:  Key (user_id, role_id)=(3, 1) already exists.
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/accounts/views.py", line 175, in get
+    balances = wallet_service.get_user_balances(
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/accounts/services/wallet_service.py", line 116, in get_user_balances
+    WalletBalance.objects.create(user=user, role=role, balance=0)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/manager.py", line 85, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 453, in create
+    obj.save(force_insert=True, using=self.db)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/base.py", line 739, in save
+    self.save_base(using=using, force_insert=force_insert,
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/base.py", line 776, in save_base
+    updated = self._save_table(
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/base.py", line 881, in _save_table
+    results = self._do_insert(cls._base_manager, using, fields, returning_fields, raw)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/base.py", line 919, in _do_insert
+    return manager._insert(
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/manager.py", line 85, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 1270, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/sql/compiler.py", line 1416, in execute_sql
+    cursor.execute(sql, params)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 98, in execute
+    return super().execute(sql, params)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 66, in execute
+    return self._execute_with_wrappers(sql, params, many=False, executor=self._execute)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 75, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 79, in _execute
+    with self.db.wrap_database_errors:
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/utils.py", line 90, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+django.db.utils.IntegrityError: duplicate key value violates unique constraint "accounts_walletbalance_user_id_role_id_2513f840_uniq"
+DETAIL:  Key (user_id, role_id)=(3, 1) already exists.
+
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+psycopg2.errors.UndefinedColumn: column orders_order.collected_at does not exist
+LINE 1: ...order"."created_at", "orders_order"."updated_at", "orders_or...
+                                                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 172, in get
+    serializer.data,
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 768, in data
+    ret = super().data
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 686, in to_representation
+    return [
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 280, in __iter__
+    self._fetch_all()
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 1324, in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 51, in __iter__
+    results = compiler.execute_sql(chunked_fetch=self.chunked_fetch, chunk_size=self.chunk_size)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/sql/compiler.py", line 1175, in execute_sql
+    cursor.execute(sql, params)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 98, in execute
+    return super().execute(sql, params)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 66, in execute
+    return self._execute_with_wrappers(sql, params, many=False, executor=self._execute)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 75, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 79, in _execute
+    with self.db.wrap_database_errors:
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/utils.py", line 90, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+django.db.utils.ProgrammingError: column orders_order.collected_at does not exist
+LINE 1: ...order"."created_at", "orders_order"."updated_at", "orders_or...
+                                                             ^
+
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+psycopg2.errors.UndefinedColumn: column orders_order.collected_at does not exist
+LINE 1: ...order"."created_at", "orders_order"."updated_at", "orders_or...
+                                                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 172, in get
+    serializer.data,
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 768, in data
+    ret = super().data
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 686, in to_representation
+    return [
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 280, in __iter__
+    self._fetch_all()
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 1324, in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 51, in __iter__
+    results = compiler.execute_sql(chunked_fetch=self.chunked_fetch, chunk_size=self.chunk_size)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/sql/compiler.py", line 1175, in execute_sql
+    cursor.execute(sql, params)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 98, in execute
+    return super().execute(sql, params)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 66, in execute
+    return self._execute_with_wrappers(sql, params, many=False, executor=self._execute)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 75, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 79, in _execute
+    with self.db.wrap_database_errors:
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/utils.py", line 90, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+django.db.utils.ProgrammingError: column orders_order.collected_at does not exist
+LINE 1: ...order"."created_at", "orders_order"."updated_at", "orders_or...
+                                                             ^
+
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+psycopg2.errors.UndefinedColumn: column orders_order.collected_at does not exist
+LINE 1: ...order"."created_at", "orders_order"."updated_at", "orders_or...
+                                                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 172, in get
+    serializer.data,
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 768, in data
+    ret = super().data
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 686, in to_representation
+    return [
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 280, in __iter__
+    self._fetch_all()
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 1324, in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 51, in __iter__
+    results = compiler.execute_sql(chunked_fetch=self.chunked_fetch, chunk_size=self.chunk_size)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/sql/compiler.py", line 1175, in execute_sql
+    cursor.execute(sql, params)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 98, in execute
+    return super().execute(sql, params)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 66, in execute
+    return self._execute_with_wrappers(sql, params, many=False, executor=self._execute)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 75, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 79, in _execute
+    with self.db.wrap_database_errors:
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/utils.py", line 90, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+django.db.utils.ProgrammingError: column orders_order.collected_at does not exist
+LINE 1: ...order"."created_at", "orders_order"."updated_at", "orders_or...
+                                                             ^
+
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+psycopg2.errors.UndefinedColumn: column orders_order.collected_at does not exist
+LINE 1: ...order"."created_at", "orders_order"."updated_at", "orders_or...
+                                                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 172, in get
+    serializer.data,
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 768, in data
+    ret = super().data
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 686, in to_representation
+    return [
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 280, in __iter__
+    self._fetch_all()
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 1324, in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 51, in __iter__
+    results = compiler.execute_sql(chunked_fetch=self.chunked_fetch, chunk_size=self.chunk_size)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/sql/compiler.py", line 1175, in execute_sql
+    cursor.execute(sql, params)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 98, in execute
+    return super().execute(sql, params)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 66, in execute
+    return self._execute_with_wrappers(sql, params, many=False, executor=self._execute)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 75, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 79, in _execute
+    with self.db.wrap_database_errors:
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/utils.py", line 90, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/backends/utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+django.db.utils.ProgrammingError: column orders_order.collected_at does not exist
+LINE 1: ...order"."created_at", "orders_order"."updated_at", "orders_or...
+                                                             ^
+
+Internal Server Error: /api/accounts/address/create
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/accounts/views.py", line 231, in post
+    address = address_service.create_address(
+  File "/opt/homebrew/Cellar/python@3.10/3.10.17_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py", line 79, in inner
+    return func(*args, **kwds)
+TypeError: AddressService.create_address() got an unexpected keyword argument 'alley'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 172, in get
+    serializer.data,
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 768, in data
+    ret = super().data
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 686, in to_representation
+    return [
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 687, in <listcomp>
+    self.child.to_representation(item) for item in iterable
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 507, in to_representation
+    for field in fields:
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 368, in _readable_fields
+    for field in self.fields.values():
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/utils/functional.py", line 48, in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 356, in fields
+    for key, value in self.get_fields().items():
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 1052, in get_fields
+    field_names = self.get_field_names(declared_fields, info)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 1148, in get_field_names
+    assert field_name in fields, (
+AssertionError: The field 'address_alley' was declared on serializer OrderSerializer, but has not been included in the 'fields' option.
+Internal Server Error: /api/orders/create
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 113, in post
+    service.send_sms_to_collectors_after_order(self, order)
+TypeError: OrderService.send_sms_to_collectors_after_order() takes 2 positional arguments but 3 were given
+Internal Server Error: /api/orders/can-create-order
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 511, in dispatch
+    self.response = self.finalize_response(request, response, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 423, in finalize_response
+    assert isinstance(response, HttpResponseBase), (
+AssertionError: Expected a `Response`, `HttpResponse` or `HttpStreamingResponse` to be returned from the view, but received a `<class 'bool'>`
+Internal Server Error: /api/orders/can-create-order
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 511, in dispatch
+    self.response = self.finalize_response(request, response, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 423, in finalize_response
+    assert isinstance(response, HttpResponseBase), (
+AssertionError: Expected a `Response`, `HttpResponse` or `HttpStreamingResponse` to be returned from the view, but received a `<class 'bool'>`
+Error retrieving vehicle types: Field name `can_create_order` is not valid for model `VehicleType`.
+Error retrieving system settings: relation "orders_systemsettings" does not exist
+LINE 1: ...ed_at", "orders_systemsettings"."updated_at" FROM "orders_sy...
+                                                             ^
+
+Internal Server Error: /api/orders/17/status
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 304, in patch
+    if serializer.is_valid():
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 227, in is_valid
+    self._validated_data = self.run_validation(self.initial_data)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 426, in run_validation
+    value = self.to_internal_value(data)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 485, in to_internal_value
+    validated_value = validate_method(validated_value)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/serializers.py", line 69, in validate_status
+    user = self.context.get('request').user
+AttributeError: 'NoneType' object has no attribute 'user'
+Internal Server Error: /api/orders/17/status
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 304, in patch
+    if serializer.is_valid():
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 227, in is_valid
+    self._validated_data = self.run_validation(self.initial_data)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 426, in run_validation
+    value = self.to_internal_value(data)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 485, in to_internal_value
+    validated_value = validate_method(validated_value)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/serializers.py", line 69, in validate_status
+    user = self.context.get('request').user
+AttributeError: 'NoneType' object has no attribute 'user'
+Internal Server Error: /api/orders/17/status
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 304, in patch
+    if serializer.is_valid():
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 227, in is_valid
+    self._validated_data = self.run_validation(self.initial_data)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 426, in run_validation
+    value = self.to_internal_value(data)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/serializers.py", line 485, in to_internal_value
+    validated_value = validate_method(validated_value)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/serializers.py", line 66, in validate_status
+    user = self.instance.user if self.instance else self.context['request'].user
+KeyError: 'request'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 238, in get
+    orders = service.get_all_orders(status=status_param, today=is_today)
+TypeError: OrderService.get_all_orders() got an unexpected keyword argument 'today'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 238, in get
+    orders = service.get_all_orders(status=status_param, today=is_today)
+TypeError: OrderService.get_all_orders() got an unexpected keyword argument 'today'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 238, in get
+    orders = service.get_all_orders(status=status_param, today=is_today)
+TypeError: OrderService.get_all_orders() got an unexpected keyword argument 'today'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 240, in get
+    orders = orders.filter(created_at__date=today)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 941, in filter
+    return self._filter_or_exclude(False, args, kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 953, in _filter_or_exclude
+    assert not self.query.is_sliced, \
+AssertionError: Cannot filter a query once a slice has been taken.
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 240, in get
+    orders = orders.filter(created_at__date=today)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 941, in filter
+    return self._filter_or_exclude(False, args, kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 953, in _filter_or_exclude
+    assert not self.query.is_sliced, \
+AssertionError: Cannot filter a query once a slice has been taken.
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 238, in get
+    orders = service.get_all_orders(status=status_param)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/services/order_service.py", line 100, in get_all_orders
+    elif date is None and 'today' in self.request.query_params:
+AttributeError: 'OrderService' object has no attribute 'request'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 240, in get
+    orders = orders.filter(created_at__date=today)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 941, in filter
+    return self._filter_or_exclude(False, args, kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 953, in _filter_or_exclude
+    assert not self.query.is_sliced, \
+AssertionError: Cannot filter a query once a slice has been taken.
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 236, in get
+    queryset = service.get_all_orders(status=status_param)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/services/order_service.py", line 100, in get_all_orders
+    elif date is None and 'today' in self.request.query_params:
+AttributeError: 'OrderService' object has no attribute 'request'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 238, in get
+    orders = service.get_all_orders(status=status_param, today=is_today)
+TypeError: OrderService.get_all_orders() got an unexpected keyword argument 'today'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 238, in get
+    orders = service.get_all_orders(status=status_param, today=is_today)
+TypeError: OrderService.get_all_orders() got an unexpected keyword argument 'today'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 238, in get
+    orders = service.get_all_orders(status=status_param, today=is_today)
+TypeError: OrderService.get_all_orders() got an unexpected keyword argument 'today'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 238, in get
+    orders = service.get_all_orders(status=status_param, today=is_today)
+TypeError: OrderService.get_all_orders() got an unexpected keyword argument 'today'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 238, in get
+    orders = service.get_all_orders(status=status_param, today=is_today)
+TypeError: OrderService.get_all_orders() got an unexpected keyword argument 'today'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 236, in get
+    queryset = service.get_all_orders(status=status_param)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/services/order_service.py", line 100, in get_all_orders
+    elif date is None and 'today' in self.request.query_params:
+AttributeError: 'OrderService' object has no attribute 'request'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 241, in get
+    queryset = queryset.filter(created_at__date=today)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 941, in filter
+    return self._filter_or_exclude(False, args, kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 953, in _filter_or_exclude
+    assert not self.query.is_sliced, \
+AssertionError: Cannot filter a query once a slice has been taken.
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 241, in get
+    queryset = queryset.filter(created_at__date=today)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 941, in filter
+    return self._filter_or_exclude(False, args, kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 953, in _filter_or_exclude
+    assert not self.query.is_sliced, \
+AssertionError: Cannot filter a query once a slice has been taken.
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 240, in get
+    orders = orders.filter(created_at__date=today)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 941, in filter
+    return self._filter_or_exclude(False, args, kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/db/models/query.py", line 953, in _filter_or_exclude
+    assert not self.query.is_sliced, \
+AssertionError: Cannot filter a query once a slice has been taken.
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 238, in get
+    orders = service.get_all_orders(status=status_param, today=is_today)
+TypeError: OrderService.get_all_orders() got an unexpected keyword argument 'today'
+Internal Server Error: /api/orders/all-orders
+Traceback (most recent call last):
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/exception.py", line 47, in inner
+    response = get_response(request)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/core/handlers/base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/decorators/csrf.py", line 54, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/django/views/generic/base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/herman/Desktop/projects/packro/backend/venv/lib/python3.10/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/herman/Desktop/projects/tpoonak/backend/delivery_system/apps/orders/views.py", line 238, in get
+    orders = service.get_all_orders(status=status_param, today=is_today)
+TypeError: OrderService.get_all_orders() got an unexpected keyword argument 'today'

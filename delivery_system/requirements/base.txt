@@ -1,0 +1,9 @@
+# requirements/base.txt
+django==3.2.25  # کاهش به نسخه LTS قدیمی‌تر برای سازگاری با PostgreSQL 9.2
+djangorestframework==3.14.0  # نسخه سازگار با Django 3.2
+djangorestframework-simplejwt==5.2.2  # نسخه قدیمی‌تر برای سازگاری
+psycopg2-binary==2.8.6  # نسخه قدیمی‌تر برای پشتیبانی از PostgreSQL 9.2
+pillow==9.5.0  # نسخه کمی قدیمی‌تر برای هماهنگی
+python-decouple==3.8  # بدون تغییر
+django-cors-headers==3.14.0  # نسخه سازگار با Django 3.2
+drf-spectacular==0.26.5  # نسخه قدیمی‌تر برای سازگاری
