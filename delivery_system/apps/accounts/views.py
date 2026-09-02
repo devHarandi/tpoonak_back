@@ -29,6 +29,7 @@ from apps.accounts.models import CustomUser, Role
 from utils.views import StandardAPIView
 from utils.pagination import paginate_queryset, paginated_success_response
 from utils.kavenegar_service import KavenegarService, SmsDeliveryError
+from utils.text import digit_search_variants, normalize_digits
 
 class ResendCodeView(StandardAPIView):
     permission_classes = [AllowAny]
@@ -399,16 +400,19 @@ class UserListWithBalanceView(StandardAPIView):
             Role.objects.get(id=role_id)  # Check role exists
             users = users.filter(profile__roles__id=role_id)
         if search:
-            search_filter = (
-                Q(mobile__icontains=search)
-                | Q(profile__mobile__icontains=search)
-                | Q(profile__first_name__icontains=search)
-                | Q(profile__last_name__icontains=search)
-                | Q(profile__company_name__icontains=search)
-                | Q(profile__roles__name__icontains=search)
-            )
-            if search.isdigit():
-                search_filter |= Q(id=int(search))
+            search_filter = Q()
+            for search_term in digit_search_variants(search):
+                search_filter |= (
+                    Q(mobile__icontains=search_term)
+                    | Q(profile__mobile__icontains=search_term)
+                    | Q(profile__first_name__icontains=search_term)
+                    | Q(profile__last_name__icontains=search_term)
+                    | Q(profile__company_name__icontains=search_term)
+                    | Q(profile__roles__name__icontains=search_term)
+                )
+            normalized_search = normalize_digits(search)
+            if normalized_search.isdigit():
+                search_filter |= Q(id=int(normalized_search))
             users = users.filter(search_filter).distinct()
 
         page_obj = paginate_queryset(request, users)
@@ -494,18 +498,21 @@ class AllTransactionsView(StandardAPIView):
             total_debt = wallet_service.get_total_debt()
 
             if search:
-                search_filter = (
-                    Q(wallet_balance__user__mobile__icontains=search)
-                    | Q(wallet_balance__user__profile__mobile__icontains=search)
-                    | Q(wallet_balance__user__profile__first_name__icontains=search)
-                    | Q(wallet_balance__user__profile__last_name__icontains=search)
-                    | Q(wallet_balance__user__profile__company_name__icontains=search)
-                    | Q(wallet_balance__role__name__icontains=search)
-                    | Q(transaction_type__icontains=search)
-                    | Q(description__icontains=search)
-                )
-                if search.isdigit():
-                    search_filter |= Q(id=int(search))
+                search_filter = Q()
+                for search_term in digit_search_variants(search):
+                    search_filter |= (
+                        Q(wallet_balance__user__mobile__icontains=search_term)
+                        | Q(wallet_balance__user__profile__mobile__icontains=search_term)
+                        | Q(wallet_balance__user__profile__first_name__icontains=search_term)
+                        | Q(wallet_balance__user__profile__last_name__icontains=search_term)
+                        | Q(wallet_balance__user__profile__company_name__icontains=search_term)
+                        | Q(wallet_balance__role__name__icontains=search_term)
+                        | Q(transaction_type__icontains=search_term)
+                        | Q(description__icontains=search_term)
+                    )
+                normalized_search = normalize_digits(search)
+                if normalized_search.isdigit():
+                    search_filter |= Q(id=int(normalized_search))
                 transactions = transactions.filter(search_filter).distinct()
 
             page_obj = paginate_queryset(request, transactions)

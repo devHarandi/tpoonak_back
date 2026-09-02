@@ -134,6 +134,18 @@ class AdminUserListTests(TestCase):
         self.assertEqual(payload['pagination']['total_count'], 3)
         self.assertEqual(payload['pagination']['total_pages'], 2)
 
+    def test_user_list_search_treats_persian_and_english_mobile_digits_as_equal(self):
+        for search in ('09125550201', '۰۹۱۲۵۵۵۰۲۰۱', '٠٩١٢٥٥٥٠٢٠١'):
+            response = self.client.get(
+                '/api/accounts/users/list',
+                {'search': search, 'page': 1, 'page_size': 10},
+            )
+
+            self.assertEqual(response.status_code, 200, response.content)
+            payload = response.json()
+            self.assertEqual(payload['pagination']['total_count'], 1)
+            self.assertEqual(payload['data'][0]['mobile'], '09125550201')
+
     def test_transaction_list_search_is_paginated(self):
         customer = CustomUser.objects.create(mobile='09125550300')
         Profile.objects.create(

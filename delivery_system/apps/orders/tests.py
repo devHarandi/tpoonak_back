@@ -258,6 +258,20 @@ class OrderFlowTests(TestCase):
         self.assertNotIn('images', payload['data'][0])
         self.assertNotIn('packages', payload['data'][0])
 
+    def test_order_list_search_treats_persian_and_english_mobile_digits_as_equal(self):
+        self.make_order()
+
+        for search in ('09120000001', '۰۹۱۲۰۰۰۰۰۰۱', '٠٩١٢٠٠٠٠٠٠١'):
+            response = self.client_for(self.operator).get(
+                '/api/orders/all-orders',
+                {'search': search, 'page': 1, 'page_size': 10},
+            )
+
+            self.assertEqual(response.status_code, 200, response.content)
+            payload = response.json()
+            self.assertEqual(payload['pagination']['total_count'], 1)
+            self.assertEqual(payload['data'][0]['user_mobile'], '09120000001')
+
     def test_operator_cannot_assign_admin_role_when_creating_user(self):
         admin_role = Role.objects.get_or_create(name='Admin')[0]
         response = self.client_for(self.operator).post(

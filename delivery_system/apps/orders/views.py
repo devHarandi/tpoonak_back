@@ -26,6 +26,7 @@ from apps.accounts.permissions import (
 from django.core.exceptions import ValidationError
 from utils.views import StandardAPIView
 from utils.pagination import paginate_queryset, paginated_success_response
+from utils.text import digit_search_variants, normalize_digits
 from apps.orders.models import Order, VehicleType, SystemSettings
 import logging
 from datetime import datetime
@@ -270,23 +271,25 @@ class AllOrdersView(StandardAPIView):
                 )
 
                 if search:
-                    search_filter = (
-                        Q(user__mobile__icontains=search)
-                        | Q(user__profile__mobile__icontains=search)
-                        | Q(user__profile__first_name__icontains=search)
-                        | Q(user__profile__last_name__icontains=search)
-                        | Q(user__profile__company_name__icontains=search)
-                        | Q(carrier__mobile__icontains=search)
-                        | Q(carrier__profile__first_name__icontains=search)
-                        | Q(carrier__profile__last_name__icontains=search)
-                        | Q(carrier_type__title__icontains=search)
-                        | Q(vehicle_type__name__icontains=search)
-                        | Q(address__address__icontains=search)
-                        | Q(address__alley__icontains=search)
-                        | Q(address__plate__icontains=search)
-                        | Q(description__icontains=search)
-                    )
-                    order_id_query = search.lower().replace('#p-', '').replace('#', '')
+                    search_filter = Q()
+                    for search_term in digit_search_variants(search):
+                        search_filter |= (
+                            Q(user__mobile__icontains=search_term)
+                            | Q(user__profile__mobile__icontains=search_term)
+                            | Q(user__profile__first_name__icontains=search_term)
+                            | Q(user__profile__last_name__icontains=search_term)
+                            | Q(user__profile__company_name__icontains=search_term)
+                            | Q(carrier__mobile__icontains=search_term)
+                            | Q(carrier__profile__first_name__icontains=search_term)
+                            | Q(carrier__profile__last_name__icontains=search_term)
+                            | Q(carrier_type__title__icontains=search_term)
+                            | Q(vehicle_type__name__icontains=search_term)
+                            | Q(address__address__icontains=search_term)
+                            | Q(address__alley__icontains=search_term)
+                            | Q(address__plate__icontains=search_term)
+                            | Q(description__icontains=search_term)
+                        )
+                    order_id_query = normalize_digits(search.lower().replace('#p-', '').replace('#', ''))
                     if order_id_query.isdigit():
                         search_filter |= Q(id=int(order_id_query))
                     orders = orders.filter(search_filter).distinct()
