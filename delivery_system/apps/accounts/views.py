@@ -488,14 +488,36 @@ class AllTransactionsView(StandardAPIView):
     )
     def get(self, request):
         try:
+            search = request.query_params.get('search', '').strip()
             wallet_service = WalletService()
             transactions = wallet_service.get_all_transactions()
             total_debt = wallet_service.get_total_debt()
-            serializer = TransactionSerializer(transactions, many=True)
-            return self.standard_response({
-                    "transactions": serializer.data,
-                    "total_debt": str(total_debt)  # تبدیل Decimal به str برای سریالایز JSON
-                }, status.HTTP_200_OK)
+
+            if search:
+                search_filter = (
+                    Q(wallet_balance__user__mobile__icontains=search)
+                    | Q(wallet_balance__user__profile__mobile__icontains=search)
+                    | Q(wallet_balance__user__profile__first_name__icontains=search)
+                    | Q(wallet_balance__user__profile__last_name__icontains=search)
+                    | Q(wallet_balance__user__profile__company_name__icontains=search)
+                    | Q(wallet_balance__role__name__icontains=search)
+                    | Q(transaction_type__icontains=search)
+                    | Q(description__icontains=search)
+                )
+                if search.isdigit():
+                    search_filter |= Q(id=int(search))
+                transactions = transactions.filter(search_filter).distinct()
+
+            page_obj = paginate_queryset(request, transactions)
+            transactions_for_response = page_obj.object_list if page_obj else transactions
+            serializer = TransactionSerializer(transactions_for_response, many=True)
+            response_data = {
+                "transactions": serializer.data,
+                "total_debt": str(total_debt),
+            }
+            if page_obj:
+                return paginated_success_response(response_data, page_obj)
+            return self.standard_response(response_data, status.HTTP_200_OK)
         except PermissionDenied as e:
             logger.error(f"Permission denied in AllTransactionsView: {str(e)}")
             return self.standard_response({"message": str(e)}, status.HTTP_400_BAD_REQUEST)

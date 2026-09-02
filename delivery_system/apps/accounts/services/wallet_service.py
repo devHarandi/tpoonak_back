@@ -2,6 +2,7 @@ import logging
 from apps.accounts.models import VerificationCode, CustomUser, Profile, WalletBalance, Transaction, Role
 from rest_framework.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Sum
 from decimal import Decimal
 
 from apps.orders.models import Order
@@ -157,13 +158,11 @@ class WalletService:
     def get_total_debt(self):
         """Calculate the total debt (sum of all transactions) for all users."""
         try:
-            transactions = Transaction.objects.all()  # Include all transactions
-            total_debt = sum(t.amount for t in transactions) or Decimal('0.00')
+            total_debt = Transaction.objects.aggregate(total=Sum('amount')).get('total') or Decimal('0.00')
             logger.info(f"Total debt for all users: {total_debt}")
             return total_debt
         except Exception as e:
             logger.error(f"Error in get_total_debt: {str(e)}")
             return Decimal('0.00')
-
 
 

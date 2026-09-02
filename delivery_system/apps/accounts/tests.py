@@ -7,7 +7,7 @@ from PIL import Image
 from rest_framework.test import APIClient
 from unittest.mock import patch
 
-from apps.accounts.models import CustomUser, Profile, Role
+from apps.accounts.models import CustomUser, Profile, Role, Transaction, WalletBalance
 from utils.kavenegar_service import SmsDeliveryError
 
 
@@ -133,3 +133,32 @@ class AdminUserListTests(TestCase):
         self.assertEqual(len(payload['data']), 2)
         self.assertEqual(payload['pagination']['total_count'], 3)
         self.assertEqual(payload['pagination']['total_pages'], 2)
+
+    def test_transaction_list_search_is_paginated(self):
+        customer = CustomUser.objects.create(mobile='09125550300')
+        Profile.objects.create(
+            user=customer,
+            mobile=customer.mobile,
+            first_name='مشتری',
+            last_name='تراکنش',
+        )
+        customer_role = Role.objects.get_or_create(name='Customer')[0]
+        wallet = WalletBalance.objects.create(user=customer, role=customer_role)
+        for index in range(3):
+            Transaction.objects.create(
+                wallet_balance=wallet,
+                amount=-100 * (index + 1),
+                transaction_type='payment',
+                description=f'پرداخت سفارش {index + 1}',
+            )
+
+        response = self.client.get(
+            '/api/accounts/transactions',
+            {'search': 'سفارش', 'page': 1, 'page_size': 2},
+        )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        payload = response.json()
+        self.assertEqual(len(payload['data']['transactions']), 2)
+        self.assertEqual(payload['pagination']['total_count'], 3)
+        self.assertEqual(payload['data']['total_debt'], '-600.00')
