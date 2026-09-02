@@ -60,8 +60,19 @@ def format_success_response(data, status_code):
 
 def format_error_response(data, status_code):
     """قالب‌بندی پاسخ برای درخواست‌های ناموفق"""
+    if isinstance(data, dict):
+        message = data.get("message", "خطایی رخ داده است")
+        details = data.get("data")
+        if details is None:
+            # serializer.errors معمولاً مستقیماً به این تابع داده می‌شود.
+            # آن را داخل data نگه می‌داریم تا کلاینت بتواند خطای هر فیلد را نمایش دهد.
+            details = data if "message" not in data else {}
+    else:
+        message = str(data) if data else "خطایی رخ داده است"
+        details = {}
+
     return Response({
-        "message": data.get("message", "خطایی رخ داده است"),
+        "message": message,
         "status": status_code,
-        "data": data.get("data", {})
+        "data": details,
     }, status=status_code)

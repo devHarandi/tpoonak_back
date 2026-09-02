@@ -6,7 +6,7 @@ from apps.orders.models import Order, OrderPackage, OrderImage, VehicleType,Syst
 from apps.carriers.models import CarrierType
 from apps.packages.models import Package
 from apps.accounts.models import Address, CustomUser, Role
-from apps.accounts.serializers import UserSerializer
+from apps.accounts.serializers import UserSerializer, CarrierPublicSerializer
 from decimal import Decimal
 import logging
 
@@ -116,7 +116,8 @@ class OrderSerializer(serializers.ModelSerializer):
             ('pending', 'در انتظار'),
             ('collected', 'تأیید جمع‌آوری'),
             ('transferred_to_tipax', 'تحویل به پکرو'),
-            ('delivered', 'تحویل به شرکت')
+            ('delivered', 'تحویل به شرکت'),
+            ('canceled', 'لغو شده')
         ],
         required=False
     )
@@ -128,7 +129,9 @@ class OrderSerializer(serializers.ModelSerializer):
     user_mobile = serializers.CharField(source='user.mobile', read_only=True)
     user_first_name = serializers.CharField(source='user.profile.first_name', read_only=True, default='')
     user_last_name = serializers.CharField(source='user.profile.last_name', read_only=True, default='')
-    carrier = UserSerializer(read_only=True)
+    user_company_name = serializers.CharField(source='user.profile.company_name', read_only=True, default='')
+    total_quantity = serializers.SerializerMethodField()
+    carrier = serializers.SerializerMethodField()
     total_amount = serializers.DecimalField(max_digits=15, decimal_places=2, read_only=True)
     carrier_type_text = serializers.CharField(max_length=255, required=False, allow_blank=True, write_only=True)
     carrier_type_text_display = serializers.CharField(source='carrier_type_text', read_only=True)
@@ -143,9 +146,34 @@ class OrderSerializer(serializers.ModelSerializer):
             'address_alley','address_plate',
             'is_same_day_delivery', 'is_in_person_pickup', 'status', 'payment_status', 'description',
             'packages', 'carrier', 'carrier_id', 'images', 'total_amount', 'created_at', 'updated_at',
-            'collected_at','carrier_type_text', 'carrier_type_text_display'
+            'collected_at','carrier_type_text', 'carrier_type_text_display',
+            'user_company_name', 'total_quantity'
         ]
         read_only_fields = ['id', 'user', 'payment_status', 'created_at', 'updated_at', 'carrier_type_text_display']
+
+    def get_total_quantity(self, obj) -> int:
+        """مجموع تعداد بسته‌های سفارش — برای نمایش در کارت درخواستِ حمل‌کننده."""
+        return sum(p.quantity or 0 for p in obj.packages.all())
+
+    def get_carrier(self, obj):
+        """اطلاعات جمع‌آورنده.
+
+        شماره‌ی موبایل جمع‌آورنده فقط برای خودِ جمع‌آورنده‌ها و ادمین برگردانده می‌شود.
+        مشتری هرگز آن را نمی‌بیند — این تصمیم اینجا (سمت سرور) گرفته می‌شود،
+        نه با پنهان کردن در رابط کاربری.
+        """
+        if not obj.carrier:
+            return None
+
+        request = self.context.get('request')
+        user = getattr(request, 'user', None)
+        can_see_contact = False
+        if user is not None and getattr(user, 'is_authenticated', False):
+            can_see_contact = user.profile.roles.filter(name__in=['Collector', 'Admin']).exists()
+
+        if not can_see_contact:
+            return CarrierPublicSerializer(obj.carrier, context=self.context).data
+        return UserSerializer(obj.carrier, context=self.context).data
 
     def validate(self, data):
         try:

@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.conf import settings
 from rest_framework.exceptions import ValidationError
 from django.core.exceptions import ObjectDoesNotExist
 
@@ -11,7 +12,7 @@ from apps.accounts.services.wallet_service import WalletService
 from typing import List
 import logging
 
-from utils.kavenegar_service import KavenegarService
+from utils.kavenegar_service import KavenegarService, SmsDeliveryError
 
 logger = logging.getLogger(__name__)
 from django.utils import timezone
@@ -19,6 +20,15 @@ from django.utils import timezone
 
 class OrderService:
     """Service for managing orders."""
+
+    # تنها پیامک‌هایی که به «مشتری» ارسال می‌شوند. هر چیزی که اینجا نباشد ارسال نمی‌شود.
+    #   collected              -> حمل‌کننده درخواست را تأیید کرد
+    #   transferred_to_tipax   -> مرسوله تحویل شعبه شد و در حال ثبت است
+    # (پیامک «ثبت سفارش» و «تحویل به نمایندگی» عمداً حذف شده‌اند.)
+    CUSTOMER_SMS_TEMPLATES = {
+        'collected': settings.KAVENEGAR_ACCEPT_ORDER_TEMPLATE,
+        'transferred_to_tipax': settings.KAVENEGAR_COMPLETED_ORDER_TEMPLATE,
+    }
 
     @transaction.atomic
     def create_order(self, user, data: dict) -> Order:
@@ -155,7 +165,7 @@ class OrderService:
                 try:
                     kavenegar_service.send_sms(
                         receptor=user.mobile,
-                        template="new-order-collector",
+                        template=settings.KAVENEGAR_NEW_ORDER_TEMPLATE,
                         token=f"{order.id}",
                         sms_type="sms"
                     )
@@ -183,22 +193,21 @@ class OrderService:
             order.status = status
             order.save()
 
-            if status == 'collected':
-                kavenegar_service = KavenegarService()
-                kavenegar_service.send_sms(
-                    receptor=order.user.mobile,
-                    template="accept-order-by-collector-tipax",
-                    token=f"{order.id}",
-                    sms_type="sms"
-                )
-            elif status == 'delivered':
-                kavenegar_service = KavenegarService()
-                kavenegar_service.send_sms(
-                    receptor=order.user.mobile,
-                    template="order-get-completed-tipax",
-                    token=f"{order.id}",
-                    sms_type="sms"
-                )
+            template = self.CUSTOMER_SMS_TEMPLATES.get(status)
+            if template:
+                try:
+                    KavenegarService().send_sms(
+                        receptor=order.user.mobile,
+                        template=template,
+                        token=f"{order.id}",
+                        sms_type="sms"
+                    )
+                except SmsDeliveryError as exc:
+                    # خطای پیامک نباید تأیید جمع‌آوری یا انتقال مرسوله را rollback کند.
+                    logger.error(
+                        'Customer SMS failed: order=%s status=%s error=%s',
+                        order.id, status, exc
+                    )
 
             return order
         except Order.DoesNotExist:

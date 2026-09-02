@@ -13,16 +13,54 @@ class RoleSerializer(serializers.ModelSerializer):
 
 class ProfileSerializer(serializers.ModelSerializer):
     roles = RoleSerializer(many=True, read_only=True)
+    profile_image = serializers.ImageField(required=False, allow_null=True)
 
     class Meta:
         model = Profile
-        fields = ['first_name', 'last_name', 'mobile', 'verified_phone', 'roles','created_at']
+        fields = [
+            'first_name', 'last_name', 'customer_type', 'company_name',
+            'profile_image', 'mobile', 'verified_phone', 'roles', 'created_at'
+        ]
         extra_kwargs = {
             'first_name': {'required': False, 'allow_blank': True},
             'last_name': {'required': False, 'allow_blank': True},
+            'customer_type': {
+                'required': False,
+            },
+            'company_name': {'required': False, 'allow_blank': True},
+            'profile_image': {'required': False, 'allow_null': True},
             'mobile': {'required': False},
             'verified_phone': {'required': False},
         }
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.profile_image:
+            url = data.get('profile_image')
+            request = self.context.get('request')
+            if request and url and not url.startswith(('http://', 'https://')):
+                data['profile_image'] = request.build_absolute_uri(url)
+        return data
+
+    def validate(self, attrs):
+        customer_type = attrs.get(
+            'customer_type',
+            getattr(self.instance, 'customer_type', Profile.CUSTOMER_TYPE_INDIVIDUAL),
+        )
+        company_name = attrs.get('company_name', getattr(self.instance, 'company_name', '')) or ''
+
+        if customer_type == Profile.CUSTOMER_TYPE_COMPANY and not company_name.strip():
+            raise serializers.ValidationError({
+                'company_name': 'نام شرکت برای مشتری شرکتی الزامی است.'
+            })
+
+        # در حالت خانگی نام شرکت نباید به سفارش‌ها یا پاسخ‌های پروفایل منتقل شود.
+        if (
+            customer_type == Profile.CUSTOMER_TYPE_INDIVIDUAL
+            and 'customer_type' in attrs
+        ):
+            attrs['company_name'] = ''
+        return attrs
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -58,10 +96,39 @@ class UserSerializer(serializers.ModelSerializer):
 
         return instance
 
+class CarrierPublicSerializer(serializers.ModelSerializer):
+    """نمای جمع‌آورنده برای مشتری — فقط نام، بدون هیچ راه تماسی.
+
+    عمداً ModelSerializer با fields محدود است، نه ProfileSerializer فیلترشده،
+    تا اضافه شدن فیلد جدید به پروفایل در آینده به‌طور تصادفی به مشتری درز نکند.
+    """
+    first_name = serializers.CharField(source='profile.first_name', read_only=True, default='')
+    last_name = serializers.CharField(source='profile.last_name', read_only=True, default='')
+    profile_image = serializers.SerializerMethodField()
+
+    def get_profile_image(self, obj):
+        profile = getattr(obj, 'profile', None)
+        if not profile or not profile.profile_image:
+            return None
+        url = profile.profile_image.url
+        request = self.context.get('request')
+        return request.build_absolute_uri(url) if request else url
+
+    class Meta:
+        model = CustomUser
+        fields = ['id', 'first_name', 'last_name', 'profile_image']
+
+
 class CreateUserSerializer(serializers.Serializer):
     mobile = serializers.CharField(max_length=15, required=True)
     first_name = serializers.CharField(max_length=100, required=False, allow_blank=True)
     last_name = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    customer_type = serializers.ChoiceField(
+        choices=Profile.CUSTOMER_TYPE_CHOICES,
+        required=False,
+        default=Profile.CUSTOMER_TYPE_INDIVIDUAL,
+    )
+    company_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
     role_ids = serializers.ListField(
         child=serializers.PrimaryKeyRelatedField(queryset=Role.objects.all()),
         required=False,
@@ -74,6 +141,18 @@ class CreateUserSerializer(serializers.Serializer):
         if CustomUser.objects.filter(mobile=value).exists():
             raise serializers.ValidationError("کاربر با این شماره موبایل قبلاً ثبت شده است.")
         return value
+
+    def validate(self, attrs):
+        if (
+            attrs.get('customer_type') == Profile.CUSTOMER_TYPE_COMPANY
+            and not (attrs.get('company_name') or '').strip()
+        ):
+            raise serializers.ValidationError({
+                'company_name': 'نام شرکت برای مشتری شرکتی الزامی است.'
+            })
+        if attrs.get('customer_type') == Profile.CUSTOMER_TYPE_INDIVIDUAL:
+            attrs['company_name'] = ''
+        return attrs
 
 class RemoveRoleSerializer(serializers.Serializer):
     user_id = serializers.PrimaryKeyRelatedField(queryset=CustomUser.objects.all())

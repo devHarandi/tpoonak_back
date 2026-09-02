@@ -3,6 +3,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated, BasePermission, AllowAny
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import NotFound, PermissionDenied
+from django.conf import settings
 
 from utils.middleware import logger
 from .serializers import (
@@ -20,7 +21,7 @@ from .services.wallet_service import WalletService
 from .permissions import IsAddressOwner, IsSystemAdmin
 from apps.accounts.models import CustomUser, Role
 from utils.views import StandardAPIView
-from utils.kavenegar_service import KavenegarService
+from utils.kavenegar_service import KavenegarService, SmsDeliveryError
 
 class ResendCodeView(StandardAPIView):
     permission_classes = [AllowAny]
@@ -31,13 +32,19 @@ class ResendCodeView(StandardAPIView):
             auth_service = AuthService()
             code = auth_service.resend_code(serializer.validated_data['mobile'])
 
-            kavenegar_service = KavenegarService()
-            kavenegar_service.send_sms(
-                receptor=serializer.validated_data['mobile'],
-                template="send-otp-tipax",
-                token=f"{code}",
-                sms_type="sms"
-            )
+            try:
+                KavenegarService().send_sms(
+                    receptor=serializer.validated_data['mobile'],
+                    template=settings.KAVENEGAR_OTP_TEMPLATE,
+                    token=f"{code}",
+                    sms_type="sms"
+                )
+            except SmsDeliveryError as exc:
+                logger.error('OTP resend failed for mobile=%s: %s', serializer.validated_data['mobile'], exc)
+                return self.standard_response(
+                    {'message': 'در حال حاضر امکان ارسال پیامک وجود ندارد. لطفاً کمی بعد تلاش کنید.'},
+                    status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
             return self.standard_response(
                 {
                     'message': 'کد تأیید با موفقیت ارسال شد.',
@@ -67,15 +74,21 @@ class SendCodeView(StandardAPIView):
             user = user_service.get_or_create_user_by_mobile(mobile)
             code = auth_service.generate_verification_code(user)
 
-            kavenegar_service = KavenegarService()
-            kavenegar_service.send_sms(
-                receptor=mobile,
-                template="send-otp-tipax",
-                token=f"{code}",
-                sms_type="sms"
-            )
+            try:
+                KavenegarService().send_sms(
+                    receptor=mobile,
+                    template=settings.KAVENEGAR_OTP_TEMPLATE,
+                    token=f"{code}",
+                    sms_type="sms"
+                )
+            except SmsDeliveryError as exc:
+                logger.error('OTP send failed for mobile=%s: %s', mobile, exc)
+                return self.standard_response(
+                    {'message': 'در حال حاضر امکان ارسال پیامک وجود ندارد. لطفاً کمی بعد تلاش کنید.'},
+                    status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
             return self.standard_response(
-                {"message": "کد تأیید ارسال شد.","code":code},
+                {"message": "کد تأیید ارسال شد.", "mobile": mobile},
                 status.HTTP_200_OK
             )
         return self.standard_response(serializer.errors, status.HTTP_400_BAD_REQUEST)
@@ -99,7 +112,7 @@ class VerifyCodeView(StandardAPIView):
             auth_service = AuthService()
             user = auth_service.verify_code(mobile, code)
             tokens = auth_service.get_tokens_for_user(user)
-            serializer = UserSerializer(user)
+            serializer = UserSerializer(user, context={'request': request})
             return self.standard_response(
                 {"user": serializer.data, "tokens": tokens},
                 status.HTTP_200_OK
@@ -167,7 +180,7 @@ class GetUserView(StandardAPIView):
         # دریافت اطلاعات پروفایل
         profile_service = ProfileService()
         profile = profile_service.get_user(request.user)
-        profile_data = ProfileSerializer(profile).data
+        profile_data = ProfileSerializer(profile, context={'request': request}).data
 
         # دریافت موجودی کیف پول برای نقش‌های Customer و Collector
         wallet_service = WalletService()
@@ -199,17 +212,30 @@ class ProfileUpdateView(StandardAPIView):
         }
     )
     def patch(self, request):
-        serializer = ProfileSerializer(data=request.data)
+        serializer = ProfileSerializer(
+            instance=request.user.profile,
+            data=request.data,
+            partial=True,
+            context={'request': request},
+        )
         if serializer.is_valid():
             profile_service = ProfileService()
             first_name = serializer.validated_data.get('first_name')
             last_name = serializer.validated_data.get('last_name')
+            customer_type = serializer.validated_data.get('customer_type')
+            company_name = serializer.validated_data.get('company_name')
             user = profile_service.update_profile(
                 user=request.user,
                 first_name=first_name,
                 last_name=last_name,
+                customer_type=customer_type,
+                company_name=company_name,
+                profile_image=serializer.validated_data.get('profile_image'),
             )
-            serializer = UserSerializer(user)
+            # ProfileService از آبجکت پروفایل جداگانه‌ای استفاده می‌کند؛ کش رابطه‌ی
+            # one-to-one کاربر را تازه می‌کنیم تا تصویر در پاسخ همین درخواست هم دیده شود.
+            request.user.profile.refresh_from_db()
+            serializer = UserSerializer(user, context={'request': request})
             return self.standard_response(serializer.data, status.HTTP_200_OK)
         return self.standard_response(serializer.errors, status.HTTP_400_BAD_REQUEST)
 
@@ -378,9 +404,11 @@ class CreateUserView(StandardAPIView):
                 mobile=serializer.validated_data['mobile'],
                 first_name=serializer.validated_data.get('first_name'),
                 last_name=serializer.validated_data.get('last_name'),
+                customer_type=serializer.validated_data.get('customer_type'),
+                company_name=serializer.validated_data.get('company_name'),
                 roles=serializer.validated_data.get('role_ids', [])
             )
-            serializer = UserSerializer(user)
+            serializer = UserSerializer(user, context={'request': request})
             return self.standard_response(serializer.data, status.HTTP_201_CREATED)
         return self.standard_response(serializer.errors, status.HTTP_400_BAD_REQUEST)
 

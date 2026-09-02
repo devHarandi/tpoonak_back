@@ -35,7 +35,7 @@ class Order(models.Model):
             ('collected', 'تأیید جمع‌آوری'),
             ('transferred_to_tipax', 'جمع آوری شده'),
             ('delivered', 'تحویل به نمایندگی'),
-            ('cancelled', 'لغو شده')
+            ('canceled', 'لغو شده')
         ],
         default='pending'
     )

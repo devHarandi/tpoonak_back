@@ -2,8 +2,10 @@
 django==3.2.25  # کاهش به نسخه LTS قدیمی‌تر برای سازگاری با PostgreSQL 9.2
 djangorestframework==3.14.0  # نسخه سازگار با Django 3.2
 djangorestframework-simplejwt==5.2.2  # نسخه قدیمی‌تر برای سازگاری
-psycopg2-binary==2.8.6  # نسخه قدیمی‌تر برای پشتیبانی از PostgreSQL 9.2
+psycopg2-binary==2.9.9  # wheel موجود برای پایتون ۳.۱۰ و سازگار با PostgreSQL 10..16
 pillow==9.5.0  # نسخه کمی قدیمی‌تر برای هماهنگی
 python-decouple==3.8  # بدون تغییر
 django-cors-headers==3.14.0  # نسخه سازگار با Django 3.2
 drf-spectacular==0.26.5  # نسخه قدیمی‌تر برای سازگاری
+kavenegar==1.1.2  # سرویس پیامک — قبلاً در فایل نبود ولی کد ایمپورتش می‌کند
+setuptools<81  # simplejwt 5.2.2 هنوز pkg_resources را ایمپورت می‌کند

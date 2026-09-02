@@ -57,9 +57,30 @@ class Role(models.Model):
 
 
 class Profile(models.Model):
+    CUSTOMER_TYPE_INDIVIDUAL = 'individual'
+    CUSTOMER_TYPE_COMPANY = 'company'
+    CUSTOMER_TYPE_CHOICES = (
+        (CUSTOMER_TYPE_INDIVIDUAL, 'کاربر خانگی'),
+        (CUSTOMER_TYPE_COMPANY, 'شرکت'),
+    )
+
     user = models.OneToOneField(CustomUser, on_delete=models.CASCADE)
     first_name = models.CharField(max_length=100, blank=True)
     last_name = models.CharField(max_length=100, blank=True)
+    customer_type = models.CharField(
+        max_length=20,
+        choices=CUSTOMER_TYPE_CHOICES,
+        default=CUSTOMER_TYPE_INDIVIDUAL,
+        verbose_name="نوع مشتری",
+    )
+    company_name = models.CharField(max_length=150, blank=True, default='', verbose_name="نام شرکت")
+    # تصویر اختیاری است؛ اما هر جمع‌آورنده‌ای که بخواهد می‌تواند آن را آپلود کند.
+    profile_image = models.ImageField(
+        upload_to='profile_images/',
+        null=True,
+        blank=True,
+        verbose_name="تصویر پروفایل",
+    )
     mobile = models.CharField(max_length=15)
     verified_phone = models.BooleanField(default=False)
     roles = models.ManyToManyField(Role)
@@ -154,5 +175,4 @@ class VerificationCode(models.Model):
     class Meta:
         verbose_name = "کد تأیید"
         verbose_name_plural = "کدهای تأیید"
-
 

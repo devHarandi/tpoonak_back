@@ -6,21 +6,40 @@ from pathlib import Path
 from datetime import timedelta
 import os
 
+from decouple import config, Csv
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-print(f"Logging configured with file: {os.path.join(BASE_DIR, 'logs/error.log')}")
-
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-*8=(2c%^6htnzwp4t6(tef8dw9k(fze10y^ex@+8gejs9nnk57'
+# NOTE: keep the historical value as the default. SIGNING_KEY for JWT is derived
+# from it, and access tokens live for 365 days -- changing it logs every user out.
+SECRET_KEY = config(
+    'DJANGO_SECRET_KEY',
+    default='django-insecure-*8=(2c%^6htnzwp4t6(tef8dw9k(fze10y^ex@+8gejs9nnk57',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config('DJANGO_DEBUG', default=True, cast=bool)
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
-ALLOWED_HOSTS = ['tpoonak.com', 'localhost', '127.0.0.1']
+ALLOWED_HOSTS = config(
+    'DJANGO_ALLOWED_HOSTS',
+    default='tpoonak.com,api.tpoonak.com,localhost,127.0.0.1',
+    cast=Csv(),
+)
+
+# Behind Traefik/nginx: trust the forwarded proto so Django builds https:// URLs.
+USE_X_FORWARDED_HOST = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+CSRF_TRUSTED_ORIGINS = config(
+    'DJANGO_CSRF_TRUSTED_ORIGINS',
+    default='https://tpoonak.com,https://api.tpoonak.com,http://localhost:3000',
+    cast=Csv(),
+)
 
 # Application definition
 INSTALLED_APPS = [
@@ -76,11 +95,12 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'tpoonak',
-        'USER': 'postgres',
-        'PASSWORD': 'root',
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'NAME': config('POSTGRES_DB', default='tpoonak'),
+        'USER': config('POSTGRES_USER', default='postgres'),
+        'PASSWORD': config('POSTGRES_PASSWORD', default='root'),
+        'HOST': config('POSTGRES_HOST', default='localhost'),
+        'PORT': config('POSTGRES_PORT', default='5432'),
+        'CONN_MAX_AGE': config('POSTGRES_CONN_MAX_AGE', default=60, cast=int),
     }
 }
 
@@ -107,11 +127,14 @@ USE_I18N = True
 USE_TZ = False
 
 # Static files (CSS, JavaScript, Images)
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = config('DJANGO_STATIC_ROOT', default=os.path.join(BASE_DIR, 'staticfiles'))
 
 # Media files (Uploaded files like photos and signatures)
+# BASE_DIR is the `config/` package, so this resolves to config/media -- the same
+# layout the cPanel deployment used. Keep it that way so existing DB paths resolve.
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = config('DJANGO_MEDIA_ROOT', default=os.path.join(BASE_DIR, 'media'))
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10485760
 
 
@@ -139,7 +162,7 @@ SIMPLE_JWT = {
     'BLACKLIST_AFTER_ROTATION': False,
     'UPDATE_LAST_LOGIN': False,
     'ALGORITHM': 'HS256',
-    'SIGNING_KEY': 'django-insecure-*8=(2c%^6htnzwp4t6(tef8dw9k(fze10y^ex@+8gejs9nnk57',  # باید با SECRET_KEY پروژه هماهنگ باشه
+    'SIGNING_KEY': SECRET_KEY,  # باید با SECRET_KEY پروژه هماهنگ باشه
     'VERIFYING_KEY': None,
     'AUTH_HEADER_TYPES': ('Bearer',),
     'USER_ID_FIELD': 'id',
@@ -149,12 +172,12 @@ SIMPLE_JWT = {
 }
 
 # CORS settings
-CORS_ALLOW_ALL_ORIGINS = True  # For development; restrict in production
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",  # Adjust for your frontend
-    "https://tpoonak.com",
-    "http://tpoonak.com"
-]
+CORS_ALLOW_ALL_ORIGINS = config('DJANGO_CORS_ALLOW_ALL', default=True, cast=bool)
+CORS_ALLOWED_ORIGINS = config(
+    'DJANGO_CORS_ALLOWED_ORIGINS',
+    default='http://localhost:3000,https://tpoonak.com,http://tpoonak.com',
+    cast=Csv(),
+)
 
 # API documentation settings
 SPECTACULAR_SETTINGS = {
@@ -164,28 +187,36 @@ SPECTACULAR_SETTINGS = {
     'SERVE_INCLUDE_SCHEMA': False,
 }
 
-KAVENEGAR_API_KEY = '46497261777362466758424978466B2B674C61622B5A6643756A76754D422F3244536F6A5378333537574D3D'
+KAVENEGAR_API_KEY = config(
+    'KAVENEGAR_API_KEY',
+    default='',
+)
+KAVENEGAR_OTP_TEMPLATE = config('KAVENEGAR_OTP_TEMPLATE', default='send-otp-tipax')
+KAVENEGAR_NEW_ORDER_TEMPLATE = config('KAVENEGAR_NEW_ORDER_TEMPLATE', default='new-order-collector')
+KAVENEGAR_ACCEPT_ORDER_TEMPLATE = config(
+    'KAVENEGAR_ACCEPT_ORDER_TEMPLATE', default='accept-order-by-collector-tipax'
+)
+KAVENEGAR_COMPLETED_ORDER_TEMPLATE = config(
+    'KAVENEGAR_COMPLETED_ORDER_TEMPLATE', default='order-get-completed-tipax'
+)
 
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+    'formatters': {
+        'simple': {'format': '{levelname} {asctime} {name} {message}', 'style': '{'},
+    },
     'handlers': {
-        'file': {
-            'level': 'ERROR',
-            'class': 'logging.FileHandler',
-            'filename': 'debug.log',
-        },
+        # Containers log to stdout/stderr; `docker compose logs` is the log file.
         'console': {
             'level': 'INFO',
             'class': 'logging.StreamHandler',
+            'formatter': 'simple',
         },
     },
-    'loggers': {
-        '': {
-            'handlers': ['file', 'console'],
-            'level': 'INFO',
-            'propagate': True,
-        },
+    'root': {
+        'handlers': ['console'],
+        'level': config('DJANGO_LOG_LEVEL', default='INFO'),
     },
 }
 

@@ -1,6 +1,6 @@
 from rest_framework import status
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import BasePermission, SAFE_METHODS
 from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.response import Response
 from utils.kavenegar_service import KavenegarService
@@ -31,19 +31,32 @@ class IsCollectorOrAdmin(BasePermission):
         return True
 
 class IsOrderOwnerOrCollectorOrAdmin(BasePermission):
-    """Permission for order owner, Collector, or Admin."""
+    """خواندن برای صاحب سفارش/Collector/Admin؛ تغییر وضعیت با محدودیت برای مشتری."""
     def has_permission(self, request, view):
         if not request.user.is_authenticated:
             raise PermissionDenied("شما اجازه انجام این دستور را ندارید.")
         return True
 
     def has_object_permission(self, request, view, obj):
-        if not (
-            obj.user == request.user or  # صاحب سفارش
-            IsPackageCollector().has_permission(request, view) or  # Collector
-            IsSystemAdmin().has_permission(request, view)  # Admin
-        ):
+        is_collector = IsPackageCollector().has_permission(request, view)
+        is_admin = IsSystemAdmin().has_permission(request, view)
+
+        if not (obj.user == request.user or is_collector or is_admin):
             raise PermissionDenied("شما اجازه انجام این دستور را ندارید.")
+
+        # خواندن برای هر سه گروه آزاد است.
+        if request.method in SAFE_METHODS:
+            return True
+
+        # Collector و Admin طبق منطق قبلی محدودیتی ندارند.
+        if is_collector or is_admin:
+            return True
+
+        # مشتری فقط اجازه‌ی لغو دارد، آن هم تا وقتی هیچ حمل‌کننده‌ای قبول نکرده است.
+        if request.data.get('status') != 'canceled':
+            raise PermissionDenied("شما فقط می‌توانید سفارش خود را لغو کنید.")
+        if obj.status != 'pending':
+            raise PermissionDenied("پس از تأیید جمع‌آوری، امکان لغو سفارش وجود ندارد.")
         return True
 
 class IsCollectorWithStatusPermission(BasePermission):
@@ -167,14 +180,9 @@ class OrderCreateView(StandardAPIView):
             if serializer.is_valid():
                 service = OrderService()
                 order = service.create_order(user=request.user, data=serializer.validated_data)
-                serializer = OrderSerializer(order)
-                kavenegar_service = KavenegarService()
-                kavenegar_service.send_sms(
-                    receptor=order.user.mobile,
-                    template="create-order-tipax",
-                    token=f"{order.id}",
-                    sms_type="sms"
-                )
+                serializer = OrderSerializer(order, context={'request': request})
+                # به مشتری در زمان ثبت سفارش پیامکی ارسال نمی‌شود؛
+                # سیاست پیامکِ مشتری در OrderService.CUSTOMER_SMS_TEMPLATES متمرکز شده است.
                 service.send_sms_to_collectors_after_order(order)
 
                 return self.standard_response(
@@ -205,7 +213,7 @@ class UserOrdersView(StandardAPIView):
         try:
             service = OrderService()
             orders = service.get_user_orders(request.user)
-            serializer = OrderSerializer(orders, many=True)
+            serializer = OrderSerializer(orders, many=True, context={'request': request})
             return self.standard_response(
                 serializer.data,
                 status.HTTP_200_OK
@@ -239,7 +247,7 @@ class AllOrdersView(StandardAPIView):
                     today=is_today
                 )
 
-                serializer = OrderSerializer(orders, many=True)
+                serializer = OrderSerializer(orders, many=True, context={'request': request})
                 return self.standard_response(serializer.data, status.HTTP_200_OK)
 
             except ValidationError as e:
@@ -271,7 +279,7 @@ class AllOrdersCarrierView(StandardAPIView):
 
             service = OrderService()
             orders = service.get_all_orders_carrier(status=status_param, today=is_today)
-            serializer = OrderSerializer(orders, many=True)
+            serializer = OrderSerializer(orders, many=True, context={'request': request})
             return self.standard_response(
                 serializer.data,
                 status.HTTP_200_OK
@@ -303,7 +311,7 @@ class OrderDetailView(StandardAPIView):
             service = OrderService()
             order = service.get_order_detail(order_id)
             self.check_object_permissions(request, order)
-            serializer = OrderSerializer(order)
+            serializer = OrderSerializer(order, context={'request': request})
             return self.standard_response(
                 serializer.data,
                 status.HTTP_200_OK
@@ -344,7 +352,7 @@ class OrderStatusUpdateView(StandardAPIView):
                     request.user,
                     serializer.validated_data['status']
                 )
-                serializer = OrderSerializer(updated_order)
+                serializer = OrderSerializer(updated_order, context={'request': request})
                 return self.standard_response(
                     serializer.data,
                     status.HTTP_200_OK
@@ -393,7 +401,7 @@ class OrderImageUploadView(StandardAPIView):
             if serializer.is_valid():
                 service = OrderService()
                 order = service.add_images_to_order(order_id, request.user, [serializer.validated_data['image']])
-                serializer = OrderSerializer(order)
+                serializer = OrderSerializer(order, context={'request': request})
                 return self.standard_response(
                     serializer.data,
                     status.HTTP_201_CREATED

@@ -36,12 +36,29 @@ class UserService:
         user.profile.roles.set(roles)
 
     @transaction.atomic
-    def create_user_with_roles(self, mobile, first_name, last_name, roles):
+    def create_user_with_roles(
+        self,
+        mobile,
+        first_name,
+        last_name,
+        roles,
+        company_name=None,
+        customer_type=Profile.CUSTOMER_TYPE_INDIVIDUAL,
+    ):
         """ایجاد کاربر جدید با نقش‌های مشخص."""
+        company_name = (company_name or '').strip()
+        if (
+            customer_type == Profile.CUSTOMER_TYPE_COMPANY
+            and not company_name
+        ):
+            raise ValidationError({'company_name': 'نام شرکت برای مشتری شرکتی الزامی است.'})
+
         user = CustomUser.objects.create_user(mobile=mobile)
         profile = Profile.objects.get(user=user)
         profile.first_name = first_name or ''
         profile.last_name = last_name or ''
+        profile.customer_type = customer_type
+        profile.company_name = company_name if customer_type == Profile.CUSTOMER_TYPE_COMPANY else ''
         profile.mobile = mobile
         profile.save()
 
