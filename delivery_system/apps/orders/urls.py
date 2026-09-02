@@ -1,7 +1,7 @@
 from django.urls import path
 from .views import (
     OrderCreateView, UserOrdersView, AllOrdersView,
-    OrderDetailView, OrderStatusUpdateView, OrderImageUploadView,
+    OrderDetailView, OrderStatusUpdateView, OrderManagementUpdateView, OrderImageUploadView,
     VehicleTypeListView, OrderCanCreate, SystemSettingsView, SystemSettingsUpdateView,
     AllOrdersCarrierView
 )
@@ -14,6 +14,7 @@ urlpatterns = [
     path('all-orders-carrier', AllOrdersCarrierView.as_view(), name='all-orders-carrier'),
     path('<int:order_id>', OrderDetailView.as_view(), name='order-detail'),
     path('<int:order_id>/status', OrderStatusUpdateView.as_view(), name='order-status-update'),
+    path('<int:order_id>/manage', OrderManagementUpdateView.as_view(), name='order-management-update'),
     path('<int:order_id>/images', OrderImageUploadView.as_view(), name='order-image-upload'),
     path('vehicle-types', VehicleTypeListView.as_view(), name='vehicle-type-list'),
     path('settings', SystemSettingsView.as_view(), name='settings'),

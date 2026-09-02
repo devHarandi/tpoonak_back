@@ -2,6 +2,15 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import BasePermission
 from apps.accounts.models import Address
 
+
+def user_has_role(user, *role_names):
+    """Return whether an authenticated user has at least one of the roles."""
+    if not getattr(user, 'is_authenticated', False):
+        return False
+    profile = getattr(user, 'profile', None)
+    return bool(profile and profile.roles.filter(name__in=role_names).exists())
+
+
 class IsAuthenticatedUser(BasePermission):
     """Permission for authenticated users (regular users without specific roles)."""
     def has_permission(self, request, view):
@@ -15,7 +24,14 @@ class IsPackageCollector(BasePermission):
 class IsSystemAdmin(BasePermission):
     """Permission for users with the 'Admin' role."""
     def has_permission(self, request, view):
-        return request.user.is_authenticated and request.user.profile.roles.filter(name='Admin').exists()
+        return user_has_role(request.user, 'Admin')
+
+
+class IsOperatorOrAdmin(BasePermission):
+    """Permission for the operations panel and operational management APIs."""
+
+    def has_permission(self, request, view):
+        return user_has_role(request.user, 'Operator', 'Admin')
 
 class IsAddressOwner(BasePermission):
     """Permission to allow only the owner of an address to access or modify it."""
@@ -58,3 +74,13 @@ class IsOrderOwnerOrCollectorOrAdmin(BasePermission):
             raise PermissionDenied("شما فقط می‌توانید سفارش‌های در حال انتظار را لغو کنید.")
 
         raise PermissionDenied("شما اجازه انجام این دستور را ندارید.")
+
+
+class IsOwnerOrOperatorOrAdmin(BasePermission):
+    """Allow a user to inspect their own wallet or operations staff to inspect any user."""
+
+    def has_permission(self, request, view):
+        return getattr(request.user, 'is_authenticated', False)
+
+    def has_object_permission(self, request, view, obj):
+        return request.user == obj or user_has_role(request.user, 'Operator', 'Admin')

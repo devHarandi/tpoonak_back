@@ -36,7 +36,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.ERROR(f'خطا در ایجاد رکورد تنظیمات: {str(e)}'))
 
         # Step 1: Create roles
-        roles = ['Customer', 'Collector', 'Admin']
+        roles = ['Customer', 'Collector', 'Admin', 'Operator']
         for role_name in roles:
             role, created = Role.objects.get_or_create(name=role_name)
             if created:

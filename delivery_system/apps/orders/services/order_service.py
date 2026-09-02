@@ -185,10 +185,18 @@ class OrderService:
             order = Order.objects.get(id=order_id)
             # اگه وضعیت به 'collected' تغییر کنه، کاربر رو به‌عنوان carrier تخصیص بده
             if status == 'collected':
-                if not user.profile.roles.filter(name='Collector').exists():
+                is_collector = user.profile.roles.filter(name='Collector').exists()
+                is_operations = user.profile.roles.filter(name__in=['Admin', 'Operator']).exists()
+                if not is_collector and not is_operations:
                     raise ValidationError(
                         "فقط کاربران با نقش Collector می‌توانند سفارش را به حالت تأیید جمع‌آوری تغییر دهند.")
-                order.carrier = user
+                # Collector خودش سفارش را می‌پذیرد؛ اپراتور فقط سفارش دارای
+                # جمع‌آوری‌کننده را تأیید می‌کند و مالک آن را تغییر نمی‌دهد.
+                if is_collector:
+                    order.carrier = user
+                elif not order.carrier_id:
+                    raise ValidationError(
+                        "برای تأیید جمع‌آوری باید ابتدا یک جمع‌آوری‌کننده انتخاب شود.")
                 order.collected_at = timezone.now()
             order.status = status
             order.save()

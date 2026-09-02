@@ -31,6 +31,7 @@ class OrderFlowTests(TestCase):
         self.customer = make_user('09120000001', ['Customer'], company_name='شرکت آلفا')
         self.collector = make_user('09120000002', ['Collector'])
         self.admin = make_user('09120000003', ['Admin'])
+        self.operator = make_user('09120000005', ['Operator'])
 
         self.carrier_type = CarrierType.objects.create(title='تیپاکس')
         self.vehicle_type = VehicleType.objects.create(name='موتور')
@@ -222,3 +223,49 @@ class OrderFlowTests(TestCase):
         OrderService().update_order_status(order.id, self.collector, 'collected')
         data = self.client_for(self.customer).get(f'/api/orders/{order.id}').json()['data']
         self.assertIsNotNone(data['collected_at'])
+
+    # ---------- پنل عملیات ----------
+    def test_operator_can_list_orders_and_manage_assignment(self):
+        order = self.make_order(status='pending')
+
+        list_response = self.client_for(self.operator).get('/api/orders/all-orders')
+        self.assertEqual(list_response.status_code, 200)
+
+        manage_response = self.client_for(self.operator).patch(
+            f'/api/orders/{order.id}/manage',
+            {'carrier_id': self.collector.id, 'status': 'collected'},
+            format='json',
+        )
+        self.assertEqual(manage_response.status_code, 200, manage_response.content)
+        order.refresh_from_db()
+        self.assertEqual(order.status, 'collected')
+        self.assertEqual(order.carrier_id, self.collector.id)
+
+    def test_operator_cannot_assign_admin_role_when_creating_user(self):
+        admin_role = Role.objects.get_or_create(name='Admin')[0]
+        response = self.client_for(self.operator).post(
+            '/api/accounts/users/create',
+            {
+                'mobile': '09120000006',
+                'first_name': 'اپراتور',
+                'last_name': 'جدید',
+                'role_ids': [admin_role.id],
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, 403)
+
+    def test_operator_can_create_customer(self):
+        customer_role = Role.objects.get_or_create(name='Customer')[0]
+        response = self.client_for(self.operator).post(
+            '/api/accounts/users/create',
+            {
+                'mobile': '09120000007',
+                'first_name': 'مشتری',
+                'last_name': 'جدید',
+                'role_ids': [customer_role.id],
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertTrue(CustomUser.objects.filter(mobile='09120000007').exists())

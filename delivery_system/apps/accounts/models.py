@@ -13,7 +13,13 @@ class CustomUserManager(BaseUserManager):
         user.save(using=self._db)
 
         # ایجاد پروفایل و تخصیص نقش Customer
-        profile, created = Profile.objects.get_or_create(user=user)
+        profile, created = Profile.objects.get_or_create(
+            user=user,
+            defaults={'mobile': mobile},
+        )
+        if not profile.mobile:
+            profile.mobile = mobile
+            profile.save(update_fields=['mobile'])
         customer_role, _ = Role.objects.get_or_create(name='Customer')
         profile.roles.add(customer_role)
         profile.save()
@@ -175,4 +181,3 @@ class VerificationCode(models.Model):
     class Meta:
         verbose_name = "کد تأیید"
         verbose_name_plural = "کدهای تأیید"
-

@@ -53,3 +53,52 @@ class ProfileImageUploadTests(TestCase):
         image_url = response.json()['data']['profile']['profile_image']
         self.assertIsNotNone(image_url, response.json())
         self.assertTrue(image_url.endswith('.png'))
+
+
+class ProfileUpdateTests(TestCase):
+    def setUp(self):
+        self.user = CustomUser.objects.create(mobile='09125550103')
+        self.profile = Profile.objects.create(
+            user=self.user,
+            mobile=self.user.mobile,
+            first_name='علی',
+            last_name='رضایی',
+        )
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.user)
+
+    def test_user_can_switch_between_individual_and_company(self):
+        company_response = self.client.patch(
+            '/api/accounts/profile/update',
+            {
+                'first_name': 'علی',
+                'last_name': 'رضایی',
+                'customer_type': 'company',
+                'company_name': 'شرکت نمونه',
+            },
+            format='json',
+        )
+        self.assertEqual(company_response.status_code, 200, company_response.content)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.customer_type, Profile.CUSTOMER_TYPE_COMPANY)
+        self.assertEqual(self.profile.company_name, 'شرکت نمونه')
+
+        individual_response = self.client.patch(
+            '/api/accounts/profile/update',
+            {'customer_type': 'individual'},
+            format='json',
+        )
+        self.assertEqual(individual_response.status_code, 200, individual_response.content)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.customer_type, Profile.CUSTOMER_TYPE_INDIVIDUAL)
+        self.assertEqual(self.profile.company_name, '')
+
+    def test_mobile_is_read_only_in_profile_update(self):
+        response = self.client.patch(
+            '/api/accounts/profile/update',
+            {'mobile': '09125550104'},
+            format='json',
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.mobile, '09125550103')

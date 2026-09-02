@@ -1,14 +1,26 @@
 from rest_framework import status
 from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import BasePermission, SAFE_METHODS
-from rest_framework.exceptions import NotFound, PermissionDenied
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError as DRFValidationError
 from rest_framework.response import Response
 from utils.kavenegar_service import KavenegarService
-from .serializers import OrderSerializer, OrderStatusSerializer, OrderImageSerializer, VehicleTypeSerializer, \
-    SystemSettingsSerializer, SystemSettingsUpdateSerializer
+from .serializers import (
+    OrderSerializer,
+    OrderStatusSerializer,
+    OrderImageSerializer,
+    OrderManagementSerializer,
+    VehicleTypeSerializer,
+    SystemSettingsSerializer,
+    SystemSettingsUpdateSerializer,
+)
 from .services.order_service import OrderService
 from django.core.exceptions import ObjectDoesNotExist
-from apps.accounts.permissions import IsAuthenticatedUser, IsPackageCollector, IsSystemAdmin
+from apps.accounts.permissions import (
+    IsAuthenticatedUser,
+    IsOperatorOrAdmin,
+    IsPackageCollector,
+    IsSystemAdmin,
+)
 from django.core.exceptions import ValidationError
 from utils.views import StandardAPIView
 from apps.orders.models import VehicleType,SystemSettings
@@ -21,17 +33,17 @@ from ..accounts.services.user_service import UserService
 logger = logging.getLogger(__name__)
 
 class IsCollectorOrAdmin(BasePermission):
-    """Permission for users with either Collector or Admin role."""
+    """Permission for collectors and operations staff."""
     def has_permission(self, request, view):
         if not (
             IsPackageCollector().has_permission(request, view) or
-            IsSystemAdmin().has_permission(request, view)
+            IsOperatorOrAdmin().has_permission(request, view)
         ):
             raise PermissionDenied("شما اجازه انجام این دستور را ندارید.")
         return True
 
 class IsOrderOwnerOrCollectorOrAdmin(BasePermission):
-    """خواندن برای صاحب سفارش/Collector/Admin؛ تغییر وضعیت با محدودیت برای مشتری."""
+    """خواندن برای صاحب سفارش/Collector/Operator/Admin؛ تغییر برای مشتری محدود است."""
     def has_permission(self, request, view):
         if not request.user.is_authenticated:
             raise PermissionDenied("شما اجازه انجام این دستور را ندارید.")
@@ -39,17 +51,17 @@ class IsOrderOwnerOrCollectorOrAdmin(BasePermission):
 
     def has_object_permission(self, request, view, obj):
         is_collector = IsPackageCollector().has_permission(request, view)
-        is_admin = IsSystemAdmin().has_permission(request, view)
+        is_operations = IsOperatorOrAdmin().has_permission(request, view)
 
-        if not (obj.user == request.user or is_collector or is_admin):
+        if not (obj.user == request.user or is_collector or is_operations):
             raise PermissionDenied("شما اجازه انجام این دستور را ندارید.")
 
         # خواندن برای هر سه گروه آزاد است.
         if request.method in SAFE_METHODS:
             return True
 
-        # Collector و Admin طبق منطق قبلی محدودیتی ندارند.
-        if is_collector or is_admin:
+        # Collector و تیم عملیات طبق منطق مدیریتی محدودیتی ندارند.
+        if is_collector or is_operations:
             return True
 
         # مشتری فقط اجازه‌ی لغو دارد، آن هم تا وقتی هیچ حمل‌کننده‌ای قبول نکرده است.
@@ -82,18 +94,18 @@ class IsCollectorWithStatusPermission(BasePermission):
         return True
 
 class IsAdminOrCarrierCollector(BasePermission):
-    """Permission for Admin or Collector who is the carrier of the order."""
+    """Permission for operations staff or the assigned collector."""
     def has_permission(self, request, view):
         if not (
-            IsSystemAdmin().has_permission(request, view) or
+            IsOperatorOrAdmin().has_permission(request, view) or
             IsPackageCollector().has_permission(request, view)
         ):
             raise PermissionDenied("شما اجازه انجام این دستور را ندارید.")
         return True
 
     def has_object_permission(self, request, view, obj):
-        # Adminها برای هر سفارشی دسترسی دارن
-        if IsSystemAdmin().has_permission(request, view):
+        # تیم عملیات برای هر سفارشی دسترسی دارد.
+        if IsOperatorOrAdmin().has_permission(request, view):
             return True
         # Collectorها فقط برای سفارش‌هایی که carrier خودشون هستن
         if not (IsPackageCollector().has_permission(request, view) and obj.carrier == request.user):
@@ -374,6 +386,61 @@ class OrderStatusUpdateView(StandardAPIView):
                 status.HTTP_403_FORBIDDEN
             )
 
+class OrderManagementUpdateView(StandardAPIView):
+    """Update operational fields from the desktop operations panel."""
+
+    permission_classes = [IsOperatorOrAdmin]
+
+    @extend_schema(
+        summary="مدیریت سفارش توسط اپراتور",
+        request=OrderManagementSerializer,
+        responses={
+            200: {"description": "سفارش با موفقیت به‌روزرسانی شد."},
+            400: {"description": "خطا در داده‌های ارسالی."},
+            403: {"description": "عدم دسترسی به این عملیات."},
+            404: {"description": "سفارش یافت نشد."},
+        },
+    )
+    def patch(self, request, order_id):
+        try:
+            order = OrderService().get_order_detail(order_id)
+            serializer = OrderManagementSerializer(
+                data=request.data,
+                context={'order': order},
+            )
+            if not serializer.is_valid():
+                return self.standard_response(serializer.errors, status.HTTP_400_BAD_REQUEST)
+
+            carrier = serializer.validated_data.get('carrier')
+            new_status = serializer.validated_data.get('status')
+
+            if carrier is not None or 'carrier' in serializer.validated_data:
+                order.carrier = carrier
+                order.save(update_fields=['carrier'])
+
+            if new_status:
+                order = OrderService().update_order_status(
+                    order_id,
+                    request.user,
+                    new_status,
+                )
+
+            order = OrderService().get_order_detail(order_id)
+            return self.standard_response(
+                OrderSerializer(order, context={'request': request}).data,
+                status.HTTP_200_OK,
+            )
+        except ObjectDoesNotExist:
+            return self.standard_response(
+                {"message": "سفارش با این آیدی یافت نشد."},
+                status.HTTP_404_NOT_FOUND,
+            )
+        except (PermissionDenied, ValidationError, DRFValidationError) as exc:
+            return self.standard_response(
+                {"message": str(exc)},
+                status.HTTP_400_BAD_REQUEST,
+            )
+
 class OrderImageUploadView(StandardAPIView):
     permission_classes = [IsAdminOrCarrierCollector]
 
@@ -482,7 +549,7 @@ class SystemSettingsView(StandardAPIView):
 
 # View for updating can_create_order
 class SystemSettingsUpdateView(StandardAPIView):
-    permission_classes = [IsSystemAdmin]
+    permission_classes = [IsOperatorOrAdmin]
 
     @extend_schema(
         summary="به‌روزرسانی تنظیمات امکان ثبت سفارش",

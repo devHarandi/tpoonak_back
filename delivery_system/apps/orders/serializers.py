@@ -79,6 +79,48 @@ class OrderStatusSerializer(serializers.Serializer):
         return value
 
 
+class OrderManagementSerializer(serializers.Serializer):
+    """Payload محدود و مشخص برای تغییرات عملیاتی سفارش."""
+
+    status = serializers.ChoiceField(
+        choices=[
+            ('pending', 'در انتظار'),
+            ('collected', 'تأیید جمع‌آوری'),
+            ('transferred_to_tipax', 'تحویل به پکرو'),
+            ('delivered', 'تحویل به شرکت'),
+            ('canceled', 'لغو شده'),
+        ],
+        required=False,
+    )
+    carrier_id = serializers.PrimaryKeyRelatedField(
+        queryset=CustomUser.objects.filter(profile__roles__name='Collector'),
+        source='carrier',
+        required=False,
+        allow_null=True,
+    )
+
+    def validate(self, attrs):
+        order = self.context.get('order')
+        if not order:
+            raise serializers.ValidationError('سفارش مشخص نشده است.')
+        if not attrs:
+            raise serializers.ValidationError('حداقل یک تغییر برای سفارش وارد کنید.')
+
+        if 'status' in attrs:
+            status_serializer = OrderStatusSerializer(
+                data={'status': attrs['status']},
+                context={'order': order},
+            )
+            if not status_serializer.is_valid():
+                raise serializers.ValidationError(status_serializer.errors)
+
+        if attrs.get('status') == 'collected' and attrs.get('carrier') is None and order.carrier_id is None:
+            raise serializers.ValidationError({
+                'carrier_id': 'برای تأیید جمع‌آوری، ابتدا جمع‌آوری‌کننده را انتخاب کنید.'
+            })
+        return attrs
+
+
 class OrderSerializer(serializers.ModelSerializer):
     packages = OrderPackageSerializer(many=True, required=False)
     images = OrderImageSerializer(many=True, read_only=True)
@@ -169,7 +211,7 @@ class OrderSerializer(serializers.ModelSerializer):
         user = getattr(request, 'user', None)
         can_see_contact = False
         if user is not None and getattr(user, 'is_authenticated', False):
-            can_see_contact = user.profile.roles.filter(name__in=['Collector', 'Admin']).exists()
+            can_see_contact = user.profile.roles.filter(name__in=['Collector', 'Admin', 'Operator']).exists()
 
         if not can_see_contact:
             return CarrierPublicSerializer(obj.carrier, context=self.context).data

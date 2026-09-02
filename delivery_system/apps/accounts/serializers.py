@@ -29,7 +29,9 @@ class ProfileSerializer(serializers.ModelSerializer):
             },
             'company_name': {'required': False, 'allow_blank': True},
             'profile_image': {'required': False, 'allow_null': True},
-            'mobile': {'required': False},
+            # شماره موبایل شناسه ورود است و تغییر آن بدون فرآیند OTP نباید
+            # از فرم ویرایش پروفایل ممکن باشد.
+            'mobile': {'required': False, 'read_only': True},
             'verified_phone': {'required': False},
         }
 

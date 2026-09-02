@@ -18,7 +18,12 @@ from .services.auth_service import AuthService
 from .services.profile_service import ProfileService
 from .services.address_service import AddressService
 from .services.wallet_service import WalletService
-from .permissions import IsAddressOwner, IsSystemAdmin
+from .permissions import (
+    IsAddressOwner,
+    IsOperatorOrAdmin,
+    IsOwnerOrOperatorOrAdmin,
+    IsSystemAdmin,
+)
 from apps.accounts.models import CustomUser, Role
 from utils.views import StandardAPIView
 from utils.kavenegar_service import KavenegarService, SmsDeliveryError
@@ -137,7 +142,7 @@ class ProfileCompletionView(StandardAPIView):
 
 
 class RolesView(StandardAPIView):
-    permission_classes = [IsSystemAdmin]
+    permission_classes = [IsOperatorOrAdmin]
 
     @extend_schema(
         summary="دریافت لیست نقش‌ها فقط با دسترسی ادمین",
@@ -317,7 +322,7 @@ class UserAddressesView(StandardAPIView):
         return self.standard_response(serializer.data, status.HTTP_200_OK)
 
 class AllAddressesView(StandardAPIView):
-    permission_classes = [IsSystemAdmin]
+    permission_classes = [IsOperatorOrAdmin]
 
     def get(self, request):
         service = AddressService()
@@ -353,7 +358,7 @@ class SettleBalanceView(StandardAPIView):
         return self.standard_response(serializer.errors, status.HTTP_400_BAD_REQUEST)
 
 class UserBalanceView(StandardAPIView):
-    permission_classes = [IsOwnerOrAdmin]
+    permission_classes = [IsOwnerOrOperatorOrAdmin]
 
     def get(self, request, user_id):
         user = CustomUser.objects.get(id=user_id)
@@ -364,7 +369,7 @@ class UserBalanceView(StandardAPIView):
         return self.standard_response(serializer.data, status.HTTP_200_OK)
 
 class UserTransactionView(StandardAPIView):
-    permission_classes = [IsOwnerOrAdmin]
+    permission_classes = [IsOwnerOrOperatorOrAdmin]
 
     def get(self, request, user_id):
         role_id = request.query_params.get('role_id')
@@ -382,7 +387,7 @@ class UserTransactionView(StandardAPIView):
         return self.standard_response(response_data, status.HTTP_200_OK)
 
 class UserListWithBalanceView(StandardAPIView):
-    permission_classes = [IsSystemAdmin]
+    permission_classes = [IsOperatorOrAdmin]
 
     def get(self, request):
         role_id = request.query_params.get('role_id')
@@ -394,11 +399,20 @@ class UserListWithBalanceView(StandardAPIView):
         return self.standard_response(serializer.data, status.HTTP_200_OK)
 
 class CreateUserView(StandardAPIView):
-    permission_classes = [IsSystemAdmin]
+    permission_classes = [IsOperatorOrAdmin]
 
     def post(self, request):
         serializer = CreateUserSerializer(data=request.data)
         if serializer.is_valid():
+            requested_roles = serializer.validated_data.get('role_ids', [])
+            if (
+                not IsSystemAdmin().has_permission(request, self)
+                and any(role.name not in {'Customer', 'Collector'} for role in requested_roles)
+            ):
+                return self.standard_response(
+                    {'message': 'اپراتور فقط می‌تواند مشتری یا جمع‌آوری‌کننده ایجاد کند.'},
+                    status.HTTP_403_FORBIDDEN,
+                )
             user_service = UserService()
             user = user_service.create_user_with_roles(
                 mobile=serializer.validated_data['mobile'],
@@ -442,7 +456,7 @@ class AssignRoleView(StandardAPIView):
 
 
 class AllTransactionsView(StandardAPIView):
-    permission_classes = [IsSystemAdmin]
+    permission_classes = [IsOperatorOrAdmin]
 
     @extend_schema(
         summary="دریافت لیست تمام تراکنش‌ها و جمع بدهی‌ها",
