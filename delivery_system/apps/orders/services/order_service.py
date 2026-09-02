@@ -93,12 +93,13 @@ class OrderService:
                                                               'carrier').prefetch_related(
             'packages__package').order_by('-created_at')
 
-    def get_all_orders(self, status=None, date=None, today=False) -> List[Order]:
+    def get_all_orders(self, status=None, date=None, today=False, include_images=True) -> List[Order]:
         queryset = Order.objects.all().select_related(
             'carrier_type', 'vehicle_type', 'address', 'user', 'carrier'
-        ).prefetch_related(
-            'packages__package', 'images'
-        ).order_by('-created_at')
+        ).prefetch_related('packages__package').order_by('-created_at')
+
+        if include_images:
+            queryset = queryset.prefetch_related('images')
 
         if status:
             valid_statuses = [choice[0] for choice in Order._meta.get_field('status').choices]

@@ -7,7 +7,7 @@ from PIL import Image
 from rest_framework.test import APIClient
 from unittest.mock import patch
 
-from apps.accounts.models import CustomUser, Profile
+from apps.accounts.models import CustomUser, Profile, Role
 from utils.kavenegar_service import SmsDeliveryError
 
 
@@ -102,3 +102,34 @@ class ProfileUpdateTests(TestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.user.refresh_from_db()
         self.assertEqual(self.user.mobile, '09125550103')
+
+
+class AdminUserListTests(TestCase):
+    def setUp(self):
+        self.admin = CustomUser.objects.create(mobile='09125550200')
+        admin_profile = Profile.objects.create(user=self.admin, mobile=self.admin.mobile)
+        admin_profile.roles.add(Role.objects.create(name='Admin'))
+
+        for index in range(3):
+            user = CustomUser.objects.create(mobile=f'0912555020{index + 1}')
+            Profile.objects.create(
+                user=user,
+                mobile=user.mobile,
+                first_name='مشتری',
+                last_name=f'تست {index + 1}',
+            )
+
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.admin)
+
+    def test_user_list_search_is_paginated(self):
+        response = self.client.get(
+            '/api/accounts/users/list',
+            {'search': 'تست', 'page': 1, 'page_size': 2},
+        )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        payload = response.json()
+        self.assertEqual(len(payload['data']), 2)
+        self.assertEqual(payload['pagination']['total_count'], 3)
+        self.assertEqual(payload['pagination']['total_pages'], 2)

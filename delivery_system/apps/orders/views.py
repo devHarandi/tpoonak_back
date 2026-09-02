@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from utils.kavenegar_service import KavenegarService
 from .serializers import (
     OrderSerializer,
+    OrderListSerializer,
     OrderStatusSerializer,
     OrderImageSerializer,
     OrderManagementSerializer,
@@ -15,6 +16,7 @@ from .serializers import (
 )
 from .services.order_service import OrderService
 from django.core.exceptions import ObjectDoesNotExist
+from django.db.models import Q
 from apps.accounts.permissions import (
     IsAuthenticatedUser,
     IsOperatorOrAdmin,
@@ -23,7 +25,8 @@ from apps.accounts.permissions import (
 )
 from django.core.exceptions import ValidationError
 from utils.views import StandardAPIView
-from apps.orders.models import VehicleType,SystemSettings
+from utils.pagination import paginate_queryset, paginated_success_response
+from apps.orders.models import Order, VehicleType, SystemSettings
 import logging
 from datetime import datetime
 from django.utils import timezone
@@ -252,14 +255,48 @@ class AllOrdersView(StandardAPIView):
                 status_param = request.query_params.get('status')
                 is_today_param = request.query_params.get('is_today', '').lower()
                 is_today = is_today_param == 'true'
+                search = request.query_params.get('search', '').strip()
+                pagination_requested = (
+                    'page' in request.query_params
+                    or 'page_size' in request.query_params
+                    or bool(search)
+                )
 
                 service = OrderService()
                 orders = service.get_all_orders(
                     status=status_param,
-                    today=is_today
+                    today=is_today,
+                    include_images=not pagination_requested,
                 )
 
-                serializer = OrderSerializer(orders, many=True, context={'request': request})
+                if search:
+                    search_filter = (
+                        Q(user__mobile__icontains=search)
+                        | Q(user__profile__mobile__icontains=search)
+                        | Q(user__profile__first_name__icontains=search)
+                        | Q(user__profile__last_name__icontains=search)
+                        | Q(user__profile__company_name__icontains=search)
+                        | Q(carrier__mobile__icontains=search)
+                        | Q(carrier__profile__first_name__icontains=search)
+                        | Q(carrier__profile__last_name__icontains=search)
+                        | Q(carrier_type__title__icontains=search)
+                        | Q(vehicle_type__name__icontains=search)
+                        | Q(address__address__icontains=search)
+                        | Q(address__alley__icontains=search)
+                        | Q(address__plate__icontains=search)
+                        | Q(description__icontains=search)
+                    )
+                    order_id_query = search.lower().replace('#p-', '').replace('#', '')
+                    if order_id_query.isdigit():
+                        search_filter |= Q(id=int(order_id_query))
+                    orders = orders.filter(search_filter).distinct()
+
+                page_obj = paginate_queryset(request, orders)
+                orders_for_response = page_obj.object_list if page_obj else orders
+                serializer_class = OrderListSerializer if page_obj else OrderSerializer
+                serializer = serializer_class(orders_for_response, many=True, context={'request': request})
+                if page_obj:
+                    return paginated_success_response(serializer.data, page_obj)
                 return self.standard_response(serializer.data, status.HTTP_200_OK)
 
             except ValidationError as e:

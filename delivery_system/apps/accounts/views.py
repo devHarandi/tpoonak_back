@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated, BasePermission, AllowAny
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import NotFound, PermissionDenied
 from django.conf import settings
+from django.db.models import Q
 
 from utils.middleware import logger
 from .serializers import (
@@ -26,6 +27,7 @@ from .permissions import (
 )
 from apps.accounts.models import CustomUser, Role
 from utils.views import StandardAPIView
+from utils.pagination import paginate_queryset, paginated_success_response
 from utils.kavenegar_service import KavenegarService, SmsDeliveryError
 
 class ResendCodeView(StandardAPIView):
@@ -391,11 +393,29 @@ class UserListWithBalanceView(StandardAPIView):
 
     def get(self, request):
         role_id = request.query_params.get('role_id')
+        search = request.query_params.get('search', '').strip()
         users = CustomUser.objects.all().select_related('profile').prefetch_related('walletbalance_set__role').order_by('-created_at')
         if role_id:
             Role.objects.get(id=role_id)  # Check role exists
             users = users.filter(profile__roles__id=role_id)
-        serializer = UserWithBalanceSerializer(users, many=True, context={'role_id': role_id})
+        if search:
+            search_filter = (
+                Q(mobile__icontains=search)
+                | Q(profile__mobile__icontains=search)
+                | Q(profile__first_name__icontains=search)
+                | Q(profile__last_name__icontains=search)
+                | Q(profile__company_name__icontains=search)
+                | Q(profile__roles__name__icontains=search)
+            )
+            if search.isdigit():
+                search_filter |= Q(id=int(search))
+            users = users.filter(search_filter).distinct()
+
+        page_obj = paginate_queryset(request, users)
+        users_for_response = page_obj.object_list if page_obj else users
+        serializer = UserWithBalanceSerializer(users_for_response, many=True, context={'role_id': role_id})
+        if page_obj:
+            return paginated_success_response(serializer.data, page_obj)
         return self.standard_response(serializer.data, status.HTTP_200_OK)
 
 class CreateUserView(StandardAPIView):

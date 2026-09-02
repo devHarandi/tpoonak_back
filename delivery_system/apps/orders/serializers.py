@@ -284,6 +284,25 @@ class OrderSerializer(serializers.ModelSerializer):
             logger.error(f"Error creating order: {str(e)}")
             raise serializers.ValidationError(str(e))
 
+
+class OrderListSerializer(OrderSerializer):
+    """Compact serializer for large admin/operations order lists.
+
+    The full serializer is still used for order details. List screens do not need
+    uploaded images or every package row, so omitting them keeps each page small.
+    """
+
+    class Meta(OrderSerializer.Meta):
+        fields = [
+            'id', 'user', 'user_mobile', 'user_first_name', 'user_last_name',
+            'user_company_name', 'carrier_type_title', 'vehicle_type_name',
+            'address_details', 'address_alley', 'address_plate',
+            'is_same_day_delivery', 'is_in_person_pickup', 'status',
+            'payment_status', 'carrier', 'total_amount', 'created_at',
+            'updated_at', 'collected_at', 'total_quantity',
+        ]
+        read_only_fields = fields
+
 class VehicleTypeSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
 

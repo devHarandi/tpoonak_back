@@ -241,6 +241,23 @@ class OrderFlowTests(TestCase):
         self.assertEqual(order.status, 'collected')
         self.assertEqual(order.carrier_id, self.collector.id)
 
+    def test_order_list_search_is_paginated_and_compact(self):
+        self.make_order()
+        self.make_order()
+        self.make_order()
+
+        response = self.client_for(self.operator).get(
+            '/api/orders/all-orders',
+            {'search': 'شرکت آلفا', 'page': 1, 'page_size': 2},
+        )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        payload = response.json()
+        self.assertEqual(len(payload['data']), 2)
+        self.assertEqual(payload['pagination']['total_count'], 3)
+        self.assertNotIn('images', payload['data'][0])
+        self.assertNotIn('packages', payload['data'][0])
+
     def test_operator_cannot_assign_admin_role_when_creating_user(self):
         admin_role = Role.objects.get_or_create(name='Admin')[0]
         response = self.client_for(self.operator).post(
