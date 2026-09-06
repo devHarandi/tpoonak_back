@@ -1,6 +1,6 @@
 import io
 import tempfile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.test import override_settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
@@ -8,7 +8,8 @@ from rest_framework.test import APIClient
 from unittest.mock import patch
 
 from apps.accounts.models import CustomUser, Profile, Role, Transaction, WalletBalance
-from utils.kavenegar_service import SmsDeliveryError
+from kavenegar import APIException
+from utils.kavenegar_service import KavenegarService, SmsDeliveryError
 
 
 class AuthSmsTests(TestCase):
@@ -25,6 +26,29 @@ class AuthSmsTests(TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertNotIn('code', response.json().get('data', {}))
         self.assertTrue(CustomUser.objects.filter(mobile='09125550101').exists())
+
+    @override_settings(KAVENEGAR_API_KEY='test-key')
+    @patch('utils.kavenegar_service.KavenegarAPI')
+    def test_kavenegar_insufficient_credit_is_reported_safely(self, kavenegar_api):
+        kavenegar_api.return_value.verify_lookup.side_effect = APIException(
+            'APIException[418] اعتبار شما کافی نمی باشد'.encode('utf-8')
+        )
+
+        with self.assertRaises(SmsDeliveryError) as raised:
+            KavenegarService().send_sms(
+                receptor='۰۹۱۲۵۹۴۹۵۱۴',
+                template='send-otp-tipax',
+                token='1234',
+            )
+
+        self.assertEqual(raised.exception.provider_status, 418)
+        self.assertIn('اعتبار پنل پیامک کافی نیست', str(raised.exception))
+        kavenegar_api.return_value.verify_lookup.assert_called_once_with({
+            'receptor': '09125949514',
+            'template': 'send-otp-tipax',
+            'token': '1234',
+            'type': 'sms',
+        })
 
 
 class ProfileImageUploadTests(TestCase):

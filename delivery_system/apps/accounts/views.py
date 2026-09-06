@@ -50,7 +50,7 @@ class ResendCodeView(StandardAPIView):
             except SmsDeliveryError as exc:
                 logger.error('OTP resend failed for mobile=%s: %s', serializer.validated_data['mobile'], exc)
                 return self.standard_response(
-                    {'message': 'در حال حاضر امکان ارسال پیامک وجود ندارد. لطفاً کمی بعد تلاش کنید.'},
+                    {'message': str(exc) or 'در حال حاضر امکان ارسال پیامک وجود ندارد. لطفاً کمی بعد تلاش کنید.'},
                     status.HTTP_503_SERVICE_UNAVAILABLE,
                 )
             return self.standard_response(
@@ -92,7 +92,7 @@ class SendCodeView(StandardAPIView):
             except SmsDeliveryError as exc:
                 logger.error('OTP send failed for mobile=%s: %s', mobile, exc)
                 return self.standard_response(
-                    {'message': 'در حال حاضر امکان ارسال پیامک وجود ندارد. لطفاً کمی بعد تلاش کنید.'},
+                    {'message': str(exc) or 'در حال حاضر امکان ارسال پیامک وجود ندارد. لطفاً کمی بعد تلاش کنید.'},
                     status.HTTP_503_SERVICE_UNAVAILABLE,
                 )
             return self.standard_response(

@@ -1,6 +1,10 @@
 import logging
+import re
+
 from django.conf import settings
 from kavenegar import KavenegarAPI, APIException, HTTPException
+
+from utils.text import normalize_digits
 
 # تنظیم لاگر برای ثبت خطاها
 logger = logging.getLogger(__name__)
@@ -8,6 +12,22 @@ logger = logging.getLogger(__name__)
 
 class SmsDeliveryError(Exception):
     """خطای قابل‌مدیریت در ارتباط یا پذیرش پیامک توسط کاوه‌نگار."""
+
+    def __init__(self, message, provider_status=None):
+        super().__init__(message)
+        self.provider_status = provider_status
+
+
+def _provider_status_and_message(exception):
+    """Extract Kavenegar's numeric status without exposing provider details to users."""
+    raw_message = exception.args[0] if exception.args else ''
+    if isinstance(raw_message, bytes):
+        raw_message = raw_message.decode('utf-8', errors='replace')
+    raw_message = str(raw_message)
+    match = re.search(r'APIException\[(\d+)\]\s*(.*)', raw_message)
+    if not match:
+        return None, raw_message
+    return int(match.group(1)), match.group(2).strip()
 
 
 def _mask_receptor(receptor: str) -> str:
@@ -40,7 +60,10 @@ class KavenegarService:
         Raises:
             SmsDeliveryError: If the request is rejected or the provider is unavailable.
         """
-        if not str(receptor or '').strip() or not str(template or '').strip():
+        receptor = normalize_digits(str(receptor or '').strip())
+        template = str(template or '').strip()
+
+        if not receptor or not template:
             raise SmsDeliveryError('گیرنده یا قالب پیامک مشخص نشده است.')
 
         params = {
@@ -61,11 +84,20 @@ class KavenegarService:
             )
             return response
         except APIException as e:
+            provider_status, provider_message = _provider_status_and_message(e)
             logger.error(
-                'Kavenegar API error: template=%s receptor=%s error=%s',
-                template, _mask_receptor(receptor), str(e)
+                'Kavenegar API error: status=%s template=%s receptor=%s error=%s',
+                provider_status, template, _mask_receptor(receptor), provider_message
             )
-            raise SmsDeliveryError('ارسال پیامک توسط سرویس‌دهنده رد شد.') from e
+            if provider_status == 418:
+                raise SmsDeliveryError(
+                    'اعتبار پنل پیامک کافی نیست. لطفاً حساب کاوه‌نگار را شارژ کنید و دوباره تلاش کنید.',
+                    provider_status=provider_status,
+                ) from e
+            raise SmsDeliveryError(
+                'ارسال پیامک توسط سرویس‌دهنده رد شد.',
+                provider_status=provider_status,
+            ) from e
         except HTTPException as e:
             logger.error(
                 'Kavenegar HTTP error: template=%s receptor=%s error=%s',
